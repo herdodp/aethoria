@@ -1,0 +1,20 @@
+{
+  "name": "mmorpg_web",
+  "version": "1.0.0",
+  "description": "Isometric 2.5D web MMORPG (Node.js + WebSocket + MySQL)",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "assets": "node tools/generate_assets.js",
+    "sounds": "node tools/generate_sounds.js",
+    "build": "node tools/generate_assets.js && node tools/generate_sounds.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "mysql2": "^3.9.7",
+    "ws": "^8.17.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

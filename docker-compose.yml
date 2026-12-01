@@ -1,0 +1,37 @@
+services:
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS:?isi DB_ROOT_PASS}
+      MARIADB_DATABASE: ${DB_NAME:-mmorpg}
+      MARIADB_USER: ${DB_USER:-mmo}
+      MARIADB_PASSWORD: ${DB_PASS:?isi DB_PASS}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/database.sql:/docker-entrypoint-initdb.d/01-database.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 3000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-mmorpg}
+      DB_USER: ${DB_USER:-mmo}
+      DB_PASS: ${DB_PASS:?isi DB_PASS}
+      SESSION_SECRET: ${SESSION_SECRET:?isi SESSION_SECRET}
+    expose:
+      - "3000"
+
+volumes:
+  db_data:

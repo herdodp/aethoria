@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Aldoria Online - MMORPG 2.5D</title>
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ LAYAR AUTH ============ -->
+<div id="screen-auth" class="screen">
+  <div class="auth-box">
+    <img src="assets/logo.png" class="logo" alt="">
+    <h1>ALDORIA ONLINE</h1>
+    <p class="sub">MMORPG 2.5D berbasis browser</p>
+    <div class="tabs">
+      <button id="tab-login" class="tab active">Login</button>
+      <button id="tab-register" class="tab">Daftar</button>
+    </div>
+    <input id="auth-user" type="text" placeholder="Username" maxlength="20" autocomplete="username">
+    <input id="auth-pass" type="password" placeholder="Password" maxlength="64" autocomplete="current-password">
+    <button id="auth-submit" class="btn primary">Masuk</button>
+    <div id="auth-msg" class="msg"></div>
+    <div id="conn-status" class="conn">Menghubungkan ke server...</div>
+  </div>
+</div>
+
+<!-- ============ LAYAR KARAKTER ============ -->
+<div id="screen-chars" class="screen hidden">
+  <div class="char-box">
+    <h2>Pilih Karakter</h2>
+    <div id="char-list" class="char-list"></div>
+    <h3>Buat Karakter Baru</h3>
+    <input id="new-name" type="text" placeholder="Nama karakter (3-12 huruf/angka)" maxlength="12">
+    <div id="class-list" class="class-list"></div>
+    <button id="btn-create" class="btn primary">Buat Karakter</button>
+    <div id="char-msg" class="msg"></div>
+    <button id="btn-logout" class="btn small">Logout</button>
+  </div>
+</div>
+
+<!-- ============ LAYAR GAME ============ -->
+<div id="screen-game" class="screen hidden">
+  <canvas id="canvas"></canvas>
+
+  <!-- HUD kiri atas -->
+  <div id="hud">
+    <div class="hud-name"><span id="hud-name"></span> <span id="hud-lv"></span></div>
+    <div class="bar hp"><div id="bar-hp" class="fill"></div><span id="txt-hp"></span></div>
+    <div class="bar mp"><div id="bar-mp" class="fill"></div><span id="txt-mp"></span></div>
+    <div class="bar xp"><div id="bar-xp" class="fill"></div><span id="txt-xp"></span></div>
+    <div class="hud-line">Gold: <b id="hud-gold">0</b></div>
+    <div class="hud-line" id="hud-zone"></div>
+    <div class="hud-line" id="hud-pk"></div>
+  </div>
+
+  <!-- Target kanan atas -->
+  <div id="target-box" class="hidden">
+    <div id="target-name"></div>
+    <div class="bar hp"><div id="target-hp" class="fill"></div></div>
+  </div>
+
+  <!-- Boss bar -->
+  <div id="boss-bar" class="hidden">
+    <div id="boss-name"></div>
+    <div class="bar hp big"><div id="boss-hp" class="fill"></div><span id="boss-txt"></span></div>
+  </div>
+
+  <!-- Minimap -->
+  <canvas id="minimap" width="140" height="140"></canvas>
+
+  <!-- Menu tombol -->
+  <div id="menu">
+    <button data-panel="inv" title="Inventori (I)">Tas</button>
+    <button data-panel="stat" title="Status (C)">Status</button>
+    <button data-panel="guild" title="Guild (G)">Guild</button>
+    <button data-panel="trade" title="Trade (T)">Trade</button>
+    <button data-panel="rank" title="Ranking (L)">Rank</button>
+    <button data-panel="shop" title="Toko">Toko</button>
+    <button id="btn-mute" title="Suara (M)">Suara: On</button>
+  </div>
+
+  <!-- Skill bar -->
+  <div id="skillbar">
+    <div class="slot" id="slot-atk"><span class="key">Spasi</span><span>Serang</span></div>
+    <div class="slot" id="slot-skill"><span class="key">Q</span><span id="skill-name">Skill</span><div id="skill-cd" class="cd"></div></div>
+    <div class="slot" id="slot-hp"><span class="key">1</span><span>HP Pot</span></div>
+    <div class="slot" id="slot-mp"><span class="key">2</span><span>MP Pot</span></div>
+  </div>
+
+  <!-- Notifikasi -->
+  <div id="notices"></div>
+
+  <!-- Chat -->
+  <div id="chat">
+    <div id="chat-tabs">
+      <button data-ch="global" class="active">Global</button>
+      <button data-ch="local">Lokal</button>
+      <button data-ch="guild">Guild</button>
+      <button data-ch="private">PM</button>
+    </div>
+    <div id="chat-log"></div>
+    <div id="chat-input-row">
+      <input id="chat-to" type="text" placeholder="Nama" maxlength="12" class="hidden">
+      <input id="chat-input" type="text" placeholder="Tekan Enter untuk chat..." maxlength="200">
+    </div>
+  </div>
+
+  <!-- Joystick mobile -->
+  <div id="joystick" class="hidden"><div id="stick"></div></div>
+  <div id="mobile-btns" class="hidden">
+    <button id="m-atk">ATK</button>
+    <button id="m-skill">SKILL</button>
+  </div>
+
+  <!-- Layar mati -->
+  <div id="death-screen" class="hidden">
+    <h2>KAMU MATI</h2>
+    <p id="death-by"></p>
+    <p id="death-timer"></p>
+  </div>
+
+  <!-- Konteks menu klik player -->
+  <div id="ctx-menu" class="hidden"></div>
+
+  <!-- Popup undangan -->
+  <div id="invite-box" class="hidden">
+    <p id="invite-text"></p>
+    <button id="invite-yes" class="btn primary small">Terima</button>
+    <button id="invite-no" class="btn small">Tolak</button>
+  </div>
+
+  <!-- ============ PANEL ============ -->
+  <div id="panel-inv" class="panel hidden">
+    <div class="panel-head">Inventori <span id="inv-count"></span><button class="close">x</button></div>
+    <div class="equip-row" id="equip-row"></div>
+    <div id="inv-grid" class="grid"></div>
+    <div class="hint">Klik item untuk pakai/equip. Klik kanan untuk jual (dekat NPC).</div>
+  </div>
+
+  <div id="panel-stat" class="panel hidden">
+    <div class="panel-head">Status Karakter <button class="close">x</button></div>
+    <div id="stat-body"></div>
+  </div>
+
+  <div id="panel-shop" class="panel hidden">
+    <div class="panel-head">Toko Aldoria <button class="close">x</button></div>
+    <div class="hint">Harus berada dekat NPC pedagang di tengah kota.</div>
+    <div id="shop-list" class="shop-list"></div>
+  </div>
+
+  <div id="panel-trade" class="panel hidden">
+    <div class="panel-head">Trade <button class="close">x</button></div>
+    <div id="trade-idle">
+      <p>Klik player lain di dunia lalu pilih <b>Trade</b>, atau ketik nama:</p>
+      <input id="trade-name" type="text" placeholder="Nama player" maxlength="12">
+      <button id="trade-send" class="btn primary small">Ajak Trade</button>
+    </div>
+    <div id="trade-active" class="hidden">
+      <div class="trade-cols">
+        <div class="trade-col">
+          <h4>Tawaranmu</h4>
+          <label>Gold <input id="trade-gold" type="number" min="0" value="0"></label>
+          <div id="trade-mine" class="offer-list"></div>
+          <div class="hint">Klik item di tas untuk menambah ke tawaran.</div>
+          <div id="trade-mine-ok" class="ok-flag"></div>
+        </div>
+        <div class="trade-col">
+          <h4 id="trade-with">Lawan</h4>
+          <div class="gold-line">Gold: <b id="trade-their-gold">0</b></div>
+          <div id="trade-theirs" class="offer-list"></div>
+          <div id="trade-their-ok" class="ok-flag"></div>
+        </div>
+      </div>
+      <div class="trade-actions">
+        <button id="trade-update" class="btn small">Perbarui Tawaran</button>
+        <button id="trade-confirm" class="btn primary small">Konfirmasi</button>
+        <button id="trade-cancel" class="btn small">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="panel-guild" class="panel hidden wide">
+    <div class="panel-head">Guild <button class="close">x</button></div>
+    <div id="guild-none" class="hidden">
+      <p>Kamu belum punya guild.</p>
+      <div class="row">
+        <input id="guild-name" type="text" placeholder="Nama guild" maxlength="16">
+        <input id="guild-tag" type="text" placeholder="TAG" maxlength="5" style="width:70px">
+        <button id="guild-create" class="btn primary small">Buat (<span id="guild-cost">5000</span> gold)</button>
+      </div>
+      <h4>Daftar Guild</h4>
+      <div id="guild-list"></div>
+    </div>
+    <div id="guild-has" class="hidden">
+      <h3 id="guild-title"></h3>
+      <div id="guild-members"></div>
+      <div class="row" id="guild-admin">
+        <input id="guild-invite-name" type="text" placeholder="Nama player" maxlength="12">
+        <button id="guild-invite" class="btn small">Undang</button>
+      </div>
+      <button id="guild-leave" class="btn small danger">Keluar Guild</button>
+    </div>
+  </div>
+
+  <div id="panel-rank" class="panel hidden wide">
+    <div class="panel-head">Ranking Top 20 <button class="close">x</button></div>
+    <div id="rank-body"></div>
+  </div>
+
+  <div id="tooltip" class="hidden"></div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
